@@ -1,0 +1,13 @@
+{
+  "name": "steal-egg-multiplayer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small authoritative multiplayer server for the Steal Egg 3D browser prototype",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
