@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>偷一顆蛋 3D - 參考圖重製版</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;font-family:Arial,"Microsoft JhengHei",sans-serif;color:#fff}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 3px #000,1px 1px 2px #000}
+.panel{background:linear-gradient(135deg,#17233be8,#090d20e8);border:2px solid #ffffff55;border-radius:9px;box-shadow:0 4px 12px #0007}
+#left{position:absolute;left:14px;top:39%;display:grid;gap:9px;pointer-events:auto}
+.uiBtn{border:2px solid #ffffff88;border-radius:7px;padding:11px 15px;color:white;font-size:19px;font-weight:900;text-shadow:0 2px 2px #000;cursor:pointer;box-shadow:0 3px 0 #0007}
+.green{background:linear-gradient(#7aff19,#22bd00)}.cyan{background:linear-gradient(#12dfff,#008cc9)}.orange{background:linear-gradient(#ffb444,#e66a00)}
+#slow{display:flex;align-items:center;gap:10px;padding:8px 10px;font-weight:900;font-size:16px;pointer-events:auto}
+#switch{width:45px;height:24px;border-radius:20px;background:#35e900;border:2px solid #fff;cursor:pointer}
+#stats{position:absolute;left:12px;bottom:14px;font-weight:1000;font-style:italic;font-size:27px;line-height:1.35}
+#stats .speed{color:#28aaff}#stats .cash{color:#39ff17}
+#right{position:absolute;right:15px;top:30%;display:grid;gap:9px;pointer-events:auto}
+.iconBtn{width:62px;height:62px;border:3px solid #ff9b49;border-radius:8px;background:linear-gradient(#ffdc80,#e56b16);font-size:31px;cursor:pointer;box-shadow:0 4px 0 #762c08}
+#timer{position:absolute;right:18px;bottom:18px;text-align:right;font-size:23px;font-weight:1000;font-style:italic}
+#hotbar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.slot{width:66px;height:65px;background:#141829d9;border:2px solid #ffffff55;border-radius:8px;text-align:center;padding:5px;font-size:25px}
+.slot small{display:block;text-align:left;font-size:12px;font-weight:bold}
+#hint{position:absolute;left:50%;bottom:91px;transform:translateX(-50%);font-size:19px;font-weight:1000;text-align:center;background:#080d20b8;padding:8px 16px;border-radius:9px;max-width:90%}
+#toast{position:absolute;top:13%;left:50%;transform:translateX(-50%);font-weight:1000;font-size:22px;color:#fff36a}
+#overlay{position:fixed;inset:0;background:#050816d9;display:grid;place-items:center;z-index:5;padding:16px}
+#intro{width:min(580px,94vw);background:linear-gradient(145deg,#25225d,#102d53);border:2px solid #8deaff;border-radius:18px;padding:25px;text-align:center;box-shadow:0 0 35px #20baff55}
+#intro h1{margin:0 0 8px;font-size:30px}#intro p{line-height:1.65}
+#intro button{background:linear-gradient(#9cff32,#31bd00);border:0;border-radius:8px;padding:12px 30px;font-size:20px;font-weight:1000;cursor:pointer}
+#modal{display:none;position:absolute;inset:15% 20%;background:#101a33f5;border:2px solid #8deaff;border-radius:15px;padding:20px;pointer-events:auto;overflow:auto}
+#modal button{margin:5px;padding:9px 12px;border:0;border-radius:7px;background:#ffbd45;font-weight:900;cursor:pointer}
+#help{position:absolute;right:12px;top:12px;padding:7px 10px;font-size:12px}
+#net{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:7px 12px;font-size:13px;background:#07182ddd;border:1px solid #59dfff;border-radius:9px;font-weight:900}
+@media(max-width:700px){#stats{font-size:18px}#left{top:32%}.uiBtn{font-size:14px;padding:8px}#right{top:33%}.iconBtn{width:48px;height:48px;font-size:24px}#timer{font-size:16px}#hint{font-size:15px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><div id="net" class="panel">連線：尚未連線｜房間：公開大廳</div>
+ <div id="help" class="panel">WASD 移動・滑鼠轉視角・空白鍵跳躍・E 偷蛋／放入基地</div>
+ <div id="left">
+  <button class="uiBtn green" id="shop">🛒 商店</button>
+  <button class="uiBtn cyan" id="catalog">▤ 目錄</button>
+  <div id="slow" class="panel"><button id="switch" title="慢速模式"></button> 慢速模式</div>
+ </div>
+ <div id="right"><button class="iconBtn" id="eggBtn" title="蛋">🥚</button><button class="iconBtn" id="petBtn" title="寵物">🐾</button></div>
+ <div id="stats"><div class="speed">⚡ <span id="speed">5.0</span></div><div class="cash">💵 $<span id="coins">250</span></div><div style="font-size:17px">🥚 蛋：<span id="carry">0</span>　🐾 寵物：<span id="pets">0</span></div></div>
+ <div id="hotbar"><div class="slot"><small>1</small>🪄</div><div class="slot"><small>2</small>🐾×3</div></div>
+ <div id="timer">🎁 活動 <span id="event">3:00</span><br>🌙 <span id="night">2:30</span></div>
+ <div id="hint">走近寵物旁的蛋，按 E 偷取</div><div id="toast"></div>
+ <div id="modal" class="panel"><h2 id="modalTitle">商店</h2><div id="modalBody"></div><button id="closeModal">關閉</button></div>
+</div>
+<div id="overlay"><div id="intro"><h1>🥚 偷一顆蛋 3D</h1><p>參考你上傳的 Roblox 畫面重製：方塊角色、分區世界、巨型寵物、睡覺中的 Z、蛋群、推薦速度牌與遊戲介面。</p><p><b>WASD 移動　滑鼠轉向　空白鍵跳躍　E 偷蛋／放入基地</b></p><button id="start">開始遊戲</button><p style="font-size:12px;color:#c5eaff">多人測試版：連上同一個公開大廳，最多 7 位玩家共用蛋、寵物與金錢資料。需先啟動伺服器。</p></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.querySelector('#game'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x79cfff);scene.fog=new THREE.Fog(0x79cfff,95,230);
+const camera=new THREE.PerspectiveCamera(66,innerWidth/innerHeight,.1,400);
+scene.add(new THREE.HemisphereLight(0xc9edff,0x30304f,2.0));
+const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-40,70,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,rough=.8,em=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,emissive:em});
+const M={black:mat(0x11101d),wall:mat(0x20133f),purple:mat(0x6e39ca,.5,0x2a0870),blue:mat(0x154d9b),gold:mat(0xffb72e,.45,0x6d3000),white:mat(0xf4f1ff),green:mat(0x48d72d),tile:mat(0xaaaec0),pink:mat(0xf58ce9),orange:mat(0xe98225),cyan:mat(0x36dcff,.4,0x146b8b)};
+function box(x,y,z,w,h,d,m,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function ball(x,y,z,r,m,parent=scene){let o=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function textSprite(txt,x,y,z,color='#fff',scale=4){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.font='bold 64px Arial';q.textAlign='center';q.lineWidth=9;q.strokeStyle='#171020';q.strokeText(txt,256,83);q.fillStyle=color;q.fillText(txt,256,83);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.position.set(x,y,z);s.scale.set(scale,scale/4,1);scene.add(s);return s}
+const worlds=[
+ {name:'星空世界',x:0,z:-92,color:0x171039,floor:0x171026,wall:0x21104a,need:0,egg:0x9a78ff},
+ {name:'恐龍沙漠',x:0,z:-28,color:0xd9a92c,floor:0xe6b92e,wall:0xa87916,need:18,egg:0xffa23d},
+ {name:'海洋世界',x:0,z:36,color:0x1453b7,floor:0x0d43ad,wall:0x123c86,need:45,egg:0x76e8ff},
+ {name:'冰雪世界',x:0,z:100,color:0xdfeeff,floor:0xdce7f7,wall:0x7892bb,need:90,egg:0xe8f7ff},
+ {name:'熔岩世界',x:0,z:164,color:0x563c43,floor:0x51464a,wall:0x38252e,need:150,egg:0xff623b}
+];
+for(const w of worlds){
+ box(0,-.5,w.z,76,1,62,mat(w.floor));
+ box(-39,7,w.z,2,15,64,mat(w.wall));box(39,7,w.z,2,15,64,mat(w.wall));
+ for(let z=w.z-28;z<w.z+30;z+=8){box(-37.8,14,z,2,.35,2,mat(w.wall));box(37.8,14,z,2,.35,2,mat(w.wall))}
+ textSprite(w.name,0,13,w.z-27,'#fff',8);
+ for(let i=0;i<10;i++){let x=(i%2?1:-1)*(8+Math.floor(i/2)*5),z=w.z-18+Math.floor(i/2)*8;ball(x,1,z,.5,mat(w.egg));}
+ if(w.name==='星空世界'){for(let i=0;i<18;i++){let x=(Math.random()-.5)*65,z=w.z+(Math.random()-.5)*55;let c=box(x,Math.random()*10+3,z,.5,2,.5,M.gold);c.rotation.z=Math.random()*2}}
+ if(w.name==='恐龍沙漠'){for(let i=0;i<7;i++){let x=(i-3)*9;box(x,2,w.z+20,3,4,3,mat(0x37942b));box(x,5,w.z+20,2,3,2,mat(0x277b24))}}
+ if(w.name==='海洋世界'){for(let i=0;i<10;i++){let x=(i-5)*6;ball(x,3,w.z+20,1.2,M.cyan)}}
+ if(w.name==='冰雪世界'){for(let i=0;i<9;i++){let x=(i-4)*8;let crystal=box(x,2,w.z+18,2,5,2,mat(0x9cecff,.3,0x286bba));crystal.rotation.z=.25}}
+ if(w.name==='熔岩世界'){for(let i=0;i<9;i++){let x=(i-4)*8;box(x,.08,w.z+18,4,.12,5,mat(0xff4c18,.4,0xd52a00))}}
+ box(-9,8,w.z-29,2,16,2,mat(0x8e1c32));box(9,8,w.z-29,2,16,2,mat(0x8e1c32));box(0,16,w.z-29,20,2,2,mat(0x9e2437));
+ box(29,2,w.z-7,4,3,.5,mat(0xa65a16));textSprite(w.need+' 速度｜推薦',29,4,w.z-7,'#aaff54',5);
+}
+box(0,.1,0,25,.35,22,mat(0x4e8f52));for(let x=-12;x<=12;x+=3){box(x,1,-10,.25,2,.3,M.gold);box(x,1,10,.25,2,.3,M.gold)}box(-12,1,0,.3,2,20,M.gold);box(12,1,0,.3,2,20,M.gold);
+box(0,1,-1,5,2,4,mat(0x4e62b8));textSprite('我的基地',0,4,-1,'#fff',5);
+box(-22,.1,0,9,.25,8,mat(0x777777));textSprite('跑步機',-22,2,0,'#5affff',4);
+const player=new THREE.Group();scene.add(player);
+const classicYellow=mat(0xffd928), classicBlue=mat(0x1769d2), classicGreen=mat(0x16843b);
+box(0,1.35,0,1.05,1.1,.58,classicBlue,player);
+box(0,2.28,0,.86,.86,.86,classicYellow,player);
+box(-.19,2.34,-.435,.09,.11,.025,M.black,player);box(.19,2.34,-.435,.09,.11,.025,M.black,player);box(0,2.12,-.44,.30,.045,.025,M.black,player);
+box(-.76,1.35,0,.42,1.1,.48,classicYellow,player);box(.76,1.35,0,.42,1.1,.48,classicYellow,player);
+box(-.28,.45,0,.47,.9,.5,classicGreen,player);box(.28,.45,0,.47,.9,.5,classicGreen,player);
+box(-.28,-.02,-.02,.5,.16,.58,mat(0x303030),player);box(.28,-.02,-.02,.5,.16,.58,mat(0x303030),player);
+player.position.set(0,0,7);
+function makeCreature(x,z,kind,color,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
+ const body=box(0,1.1,0,2.8,1.8,2.1,mat(color),g);body.rotation.z=-.12;
+ ball(-1.25,1.55,-.1,.7,mat(color),g);ball(1.25,1.55,-.1,.7,mat(color),g);
+ box(-.6,1.45,-1.12,.18,.22,.1,M.black,g);box(.55,1.45,-1.12,.18,.22,.1,M.black,g);
+ for(let i=0;i<4;i++)box(-.85+i*.56,.3,.5,.35,.65,.4,mat(color),g);
+ if(kind==='dino'){box(0,2.05,-1.3,1.6,.7,1.4,mat(color),g);for(let i=0;i<5;i++)box(-.8+i*.4,2.55,.3,.25,.6,.25,M.gold,g)}
+ if(kind==='whale'){body.scale.set(1.5,.8,1.4);box(0,1.1,1.8,.6,.2,1.5,mat(color),g)}
+ textSprite('Z',x,5*scale,z-1,'#42caff',3.8*scale);return g;
+}
+const creatures=[makeCreature(-18,-88,'bird',0x211e39,1.7),makeCreature(18,-90,'bird',0x7b55d7,1.2),makeCreature(-18,-25,'dino',0xd56c22,2.1),makeCreature(17,-29,'dino',0xa64d20,1.1),makeCreature(-18,39,'whale',0xf0f4ff,2.0),makeCreature(18,39,'bird',0x15192c,1.2),makeCreature(-18,101,'bird',0xddeeff,1.8),makeCreature(18,101,'bird',0xaaaacc,1.1),makeCreature(-18,165,'bird',0x27212b,1.8)];
+const rarity=[{name:'星光蛋',color:0x9b7cff,rate:8,need:0},{name:'恐龍蛋',color:0xffa33d,rate:18,need:18},{name:'海洋蛋',color:0x65eaff,rate:35,need:45},{name:'冰晶蛋',color:0xe9f7ff,rate:70,need:90},{name:'熔岩蛋',color:0xff5534,rate:130,need:150}];
+let eggs=[],stored=[],pets=[],coins=250,speed=5,carry=null,income=0,slow=false,toastT=0;
+let net=null,netReady=false,netPlayerId=null,netPlayers={},lastMoveSend=0,lastTrainSend=0,gameStarted=false,reconnectTimer=null;
+const netLabel=document.querySelector('#net'),playerIdKey='stealEggPlayerId';
+let clientPlayerId=localStorage.getItem(playerIdKey);
+if(!clientPlayerId){clientPlayerId='p'+Math.random().toString(36).slice(2,11);localStorage.setItem(playerIdKey,clientPlayerId)}
+function sendNet(data){if(net&&net.readyState===WebSocket.OPEN)net.send(JSON.stringify(data))}
+function makeRemoteAvatar(){
+ const g=new THREE.Group();scene.add(g);const y=mat(0xffd928),b=mat(0x1769d2),gr=mat(0x16843b);
+ box(0,1.35,0,1.05,1.1,.58,b,g);box(0,2.28,0,.86,.86,.86,y,g);
+ box(-.19,2.34,-.435,.09,.11,.025,M.black,g);box(.19,2.34,-.435,.09,.11,.025,M.black,g);box(0,2.12,-.44,.30,.045,.025,M.black,g);
+ box(-.76,1.35,0,.42,1.1,.48,y,g);box(.76,1.35,0,.42,1.1,.48,y,g);
+ box(-.28,.45,0,.47,.9,.5,gr,g);box(.28,.45,0,.47,.9,.5,gr,g);
+ box(-.28,-.02,-.02,.5,.16,.58,mat(0x303030),g);box(.28,-.02,-.02,.5,.16,.58,mat(0x303030),g);return g;
+}
+function connectMultiplayer(){
+ if(location.protocol==='file:'){netLabel.textContent='連線：無法連線｜請用伺服器網址開啟，不要直接開 HTML 檔';toast('請從已部署的遊戲網址進入，不能直接雙擊 HTML 檔。');return}
+ if(net&&(net.readyState===WebSocket.OPEN||net.readyState===WebSocket.CONNECTING))return;
+ const proto=location.protocol==='https:'?'wss':'ws',wsUrl=`${proto}://${location.host}`;
+ netLabel.textContent='連線：正在連接伺服器…';
+ try{net=new WebSocket(wsUrl)}catch(e){scheduleReconnect();return}
+ net.onopen=()=>{net.send(JSON.stringify({type:'join',playerId:clientPlayerId,name:'玩家'+clientPlayerId.slice(-4)}));netLabel.textContent='連線：已連線｜正在加入大廳'};
+ net.onclose=()=>{netReady=false;netPlayerId=null;netLabel.textContent='連線：中斷｜3 秒後自動重試';if(gameStarted)scheduleReconnect()};
+ net.onerror=()=>{netLabel.textContent='連線：失敗｜確認公開伺服器已啟動'};
+ net.onmessage=(ev)=>{
+  let m;try{m=JSON.parse(ev.data)}catch{return}
+  if(m.type==='joined'){netReady=true;netPlayerId=m.playerId;toast('已加入真人多人公開大廳！')}
+  if(m.type==='error')toast(m.message||'伺服器發生錯誤');
+  if(m.type==='notice')toast(m.message);
+  if(m.type==='snapshot'){
+   const s=m.state;if(!s)return;coins=s.me.coins;speed=s.me.speed;carry=s.me.carrying?{server:true}:null;
+   stored=Array.from({length:s.me.storedEggs},()=>({server:true}));
+   document.querySelector('#carry').textContent=carry?1:0;document.querySelector('#pets').textContent=s.me.petCount;
+   document.querySelector('#coins').textContent=Math.floor(coins).toLocaleString();document.querySelector('#speed').textContent=speed.toFixed(1);
+   for(const se of s.eggs){const e=eggs[se.id];if(e){e.ready=se.ready;e.mesh.visible=se.ready;e.tag.visible=se.ready}}
+   const alive=new Set();
+   for(const p of s.players){if(p.id===netPlayerId)continue;alive.add(p.id);if(!netPlayers[p.id])netPlayers[p.id]=makeRemoteAvatar();const g=netPlayers[p.id];g.position.set(p.x,p.y||0,p.z);g.rotation.y=p.yaw||0}
+   for(const id of Object.keys(netPlayers)){if(!alive.has(id)){scene.remove(netPlayers[id]);delete netPlayers[id]}}
+   netLabel.textContent=`真人連線：${s.players.length}/7｜公開大廳`;
+  }
+ };
+}
+function scheduleReconnect(){if(!gameStarted||reconnectTimer)return;reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectMultiplayer()},3000)}
+function eggMesh(x,z,r){let g=new THREE.Group();g.position.set(x,0,z);let shell=new THREE.Mesh(new THREE.SphereGeometry(.75,20,16),mat(r.color,.35));shell.scale.set(.78,1.12,.78);shell.position.y=.9;g.add(shell);let band=new THREE.Mesh(new THREE.TorusGeometry(.53,.09,8,24),M.gold);band.position.y=.9;band.rotation.x=Math.PI/2;g.add(band);let nest=new THREE.Mesh(new THREE.CylinderGeometry(.9,.8,.25,12),mat(0x8c4a20));nest.position.y=.15;g.add(nest);scene.add(g);return g}
+function addEggGroup(w,i){let r=rarity[i],cx=(i%2?17:-17),z=w.z-7;for(let j=0;j<4;j++){let x=cx+(j%2)*2.4-1.2,zz=z+Math.floor(j/2)*2.5,mesh=eggMesh(x,zz,r),tag=textSprite(r.name+'｜需速度 '+r.need,x,3.1,zz,'#fff',3.2);eggs.push({id:eggs.length,x,z:zz,r,mesh,tag,ready:true,timer:0})}}
+worlds.forEach((w,i)=>addEggGroup(w,i));
+function toast(t){document.querySelector('#toast').textContent=t;toastT=2.4}
+function refresh(){document.querySelector('#coins').textContent=Math.floor(coins).toLocaleString();document.querySelector('#speed').textContent=speed.toFixed(1);document.querySelector('#carry').textContent=carry?1:0;document.querySelector('#pets').textContent=pets.length}
+function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+function interact(){
+ if(!netReady){toast('多人伺服器尚未連線，請先啟動伺服器');return}
+ if(carry){sendNet({type:'deposit'});return}
+ let e=eggs.filter(v=>v.ready).sort((a,b)=>distance(player.position,a)-distance(player.position,b))[0];
+ if(e&&distance(player.position,e)<5)sendNet({type:'steal',eggId:e.id});else toast('靠近寵物旁的蛋再按 E。');
+}
+let keys={},yaw=0,vy=0,onGround=true;const clock=new THREE.Clock();
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='Space'&&onGround){vy=8.5;onGround=false}});
+addEventListener('keyup',e=>keys[e.code]=false);
+canvas.addEventListener('click',()=>{if(document.querySelector('#overlay').style.display==='none')canvas.requestPointerLock()});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas)yaw-=e.movementX*.0025});
+document.querySelector('#start').onclick=()=>{gameStarted=true;document.querySelector('#overlay').style.display='none';connectMultiplayer();canvas.requestPointerLock()};
+document.querySelector('#switch').onclick=()=>{slow=!slow;document.querySelector('#switch').style.background=slow?'#777':'#35e900';toast(slow?'慢速模式開啟':'慢速模式關閉')};
+function openModal(title,body){document.querySelector('#modalTitle').textContent=title;document.querySelector('#modalBody').innerHTML=body;document.querySelector('#modal').style.display='block'}
+document.querySelector('#shop').onclick=()=>openModal('🛒 商店',`<p>⚡ 速度升級：花費 <b>${Math.round(80*Math.pow(1.45,Math.max(0,speed-5)/5))}</b> 金幣</p><button id="buySpeed">購買速度升級</button><p>跑步機：走到基地左側的跑步機附近，按住 E 可訓練速度。</p>`);
+document.querySelector('#catalog').onclick=()=>openModal('▤ 蛋與寵物目錄',rarity.map(r=>`<p>🥚 ${r.name}｜需求速度 ${r.need}｜每秒收入 $${r.rate}</p>`).join(''));
+document.querySelector('#eggBtn').onclick=()=>{if(carry)toast('你手上已經有一顆蛋');else toast('走近蛋群，按 E 偷取')};
+document.querySelector('#petBtn').onclick=()=>{if(!netReady){toast('請先連線到多人伺服器');return}sendNet({type:'hatch'})};
+document.querySelector('#closeModal').onclick=()=>document.querySelector('#modal').style.display='none';
+document.querySelector('#modalBody').addEventListener('click',e=>{if(e.target.id==='buySpeed'){if(netReady)sendNet({type:'buySpeed'});else toast('請先連線到多人伺服器')}});
+function update(dt){
+ let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+ let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ let move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq())move.normalize();
+ let nearTread=distance(player.position,{x:-22,z:0})<6,mult=slow?.35:1;
+ if(nearTread&&keys.KeyE){speed+=dt*2.5;mult=1.5}
+ player.position.addScaledVector(move,speed*.75*mult*dt);
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-33,33);player.position.z=THREE.MathUtils.clamp(player.position.z,-119,190);
+ if(move.lengthSq()>.001)player.rotation.y=Math.atan2(move.x,move.z);
+ vy-=21*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
+ if(netReady){const now=performance.now();if(now-lastMoveSend>100){sendNet({type:'move',x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y});lastMoveSend=now}if(nearTread&&keys.KeyE&&now-lastTrainSend>1000){sendNet({type:'train'});lastTrainSend=now}}
+ const nearest=eggs.filter(e=>e.ready).sort((a,b)=>distance(player.position,a)-distance(player.position,b))[0];
+ document.querySelector('#hint').textContent=carry?(distance(player.position,{x:0,z:0})<15?'按 E 將蛋放進基地':'把蛋帶回基地！'):nearTread?'靠近跑步機，按住 E 訓練速度':nearest&&distance(player.position,nearest)<5?'按 E 偷取 '+nearest.r.name:'走近寵物旁的蛋，按 E 偷取';
+ if(toastT>0){toastT-=dt;if(toastT<=0)document.querySelector('#toast').textContent=''}
+ let target=new THREE.Vector3(player.position.x+Math.sin(yaw)*8,player.position.y+6.5,player.position.z+Math.cos(yaw)*8);
+ camera.position.lerp(target,.13);camera.lookAt(player.position.x,player.position.y+1.15,player.position.z);refresh();
+}
+let eventT=180,nightT=150;
+function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);update(dt);eventT-=dt;nightT-=dt;if(eventT<=0)eventT=180;if(nightT<=0)nightT=150;document.querySelector('#event').textContent=Math.floor(eventT/60)+':'+String(Math.floor(eventT%60)).padStart(2,'0');document.querySelector('#night').textContent=Math.floor(nightT/60)+':'+String(Math.floor(nightT%60)).padStart(2,'0');renderer.render(scene,camera)}
+loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});refresh();
+</script></body></html>
