@@ -84,11 +84,17 @@ for(const w of worlds){
  for(let z=w.z-28;z<w.z+30;z+=8){box(-37.8,14,z,2,.35,2,mat(w.wall));box(37.8,14,z,2,.35,2,mat(w.wall))}
  textSprite(w.name,0,13,w.z-27,'#fff',8);
  for(let i=0;i<10;i++){let x=(i%2?1:-1)*(8+Math.floor(i/2)*5),z=w.z-18+Math.floor(i/2)*8;ball(x,1,z,.5,mat(w.egg));}
- if(w.name==='星空世界'){for(let i=0;i<18;i++){let x=(Math.random()-.5)*65,z=w.z+(Math.random()-.5)*55;let c=box(x,Math.random()*10+3,z,.5,2,.5,M.gold);c.rotation.z=Math.random()*2}}
- if(w.name==='恐龍沙漠'){for(let i=0;i<7;i++){let x=(i-3)*9;box(x,2,w.z+20,3,4,3,mat(0x37942b));box(x,5,w.z+20,2,3,2,mat(0x277b24))}}
- if(w.name==='海洋世界'){for(let i=0;i<10;i++){let x=(i-5)*6;ball(x,3,w.z+20,1.2,M.cyan)}}
- if(w.name==='冰雪世界'){for(let i=0;i<9;i++){let x=(i-4)*8;let crystal=box(x,2,w.z+18,2,5,2,mat(0x9cecff,.3,0x286bba));crystal.rotation.z=.25}}
- if(w.name==='熔岩世界'){for(let i=0;i<9;i++){let x=(i-4)*8;box(x,.08,w.z+18,4,.12,5,mat(0xff4c18,.4,0xd52a00))}}
+ // Large biome landmarks inspired by the supplied screenshots
+ if(i===0){for(let k=0;k<7;k++){let x=-27+k*9;let trunk=box(x,3,w.z+18,1.2,6,1.2,mat(0x68452c));ball(x,7,w.z+18,3.3,mat(k%2?0x258b42:0x3aa84b));} }
+ if(i===1){for(let k=0;k<8;k++){let x=-30+k*8;let ice=box(x,4,w.z+17,3,8+(k%3)*3,3,mat(0x91eaff,.28,0x1a78b5));ice.rotation.z=(k%2?-.18:.18)}box(0,.08,w.z+18,58,.12,15,mat(0x42bfe9,.25,0x176caa));}
+ if(i===2){for(let k=0;k<6;k++){let x=-25+k*10;let pillar=box(x,4,w.z+18,3,8+(k%2)*4,3,mat(0xd9a34c));let cap=box(x,9+(k%2)*4,w.z+18,5,.8,5,mat(0xf0cc75));}}
+ if(i===3){for(let k=0;k<8;k++){let x=-30+k*8;let stem=box(x,4,w.z+19,.8,8,.8,mat(0x65442c));ball(x,8,w.z+19,3.5,mat(k%2?0x159b4b:0x38b75a));for(let q=0;q<3;q++)ball(x-1+q,w.z*0+6,w.z+17,.55,mat(0xff69b4));}}
+ if(i===4){for(let k=0;k<9;k++){let x=-30+k*7.5;let crystal=new THREE.Mesh(new THREE.ConeGeometry(2,10+(k%3)*3,5),mat(0xc8f5ff,.25,0x3b9bd5));crystal.position.set(x,5,w.z+18);scene.add(crystal)}}
+ if(i===5){for(let k=0;k<7;k++){let x=-27+k*9;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(3+(k%2),0),mat(0x342a32));rock.position.set(x,2,w.z+18);rock.scale.y=1.7;scene.add(rock)}for(let k=0;k<5;k++)box(-20+k*10,.15,w.z+20,3,.16,9,mat(0xff4c18,.35,0xe12b00));}
+ if(i===6){for(let k=0;k<10;k++){let x=-32+k*7;let ob=new THREE.Mesh(new THREE.OctahedronGeometry(2+(k%3)),mat(0x5c4bc8,.25,0x3420a0));ob.position.set(x,5+(k%2)*3,w.z+18);scene.add(ob)}}
+ if(i===7){for(let k=0;k<6;k++){let x=-25+k*10;box(x,3,w.z+18,1.2,6,1.2,mat(0x735032));ball(x,7,w.z+18,3,mat(0x4d9b38));let rib=box(x,1.1,w.z+21,4,.6,1,mat(0xd5c18a));}}
+ if(i===8){for(let k=0;k<12;k++){let x=-32+k*5.8;let star=new THREE.Mesh(new THREE.OctahedronGeometry(1.4+(k%3)),mat(0x9c70ff,.25,0x5120b8));star.position.set(x,5+(k%3)*2,w.z+18);scene.add(star)}}
+ if(i===9){for(let k=0;k<7;k++){let x=-27+k*9;box(x,3,w.z+18,1,6,1,mat(0x7b4932));for(let q=0;q<6;q++){let petal=ball(x+(Math.random()-.5)*3,6+(Math.random()-.5)*2,w.z+18+(Math.random()-.5)*3,.8,mat(0xffa8d5));petal.scale.set(1,.55,1)}}}
  box(-9,8,w.z-29,2,16,2,mat(0x8e1c32));box(9,8,w.z-29,2,16,2,mat(0x8e1c32));box(0,16,w.z-29,20,2,2,mat(0x9e2437));
  box(29,2,w.z-7,4,3,.5,mat(0xa65a16));textSprite(w.need+' 速度｜推薦',29,4,w.z-7,'#aaff54',5);
 }
