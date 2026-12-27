@@ -94,7 +94,8 @@ for(const w of worlds){
 }
 box(0,.1,-132,30,.35,24,mat(0x4e8f52));for(let x=-14;x<=14;x+=3){box(x,1,-143,.25,2,.3,M.gold);box(x,1,-121,.25,2,.3,M.gold)}box(-14,1,-132,.3,2,22,M.gold);box(14,1,-132,.3,2,22,M.gold);
 box(0,1,-132,8,2,5,mat(0x4e62b8));textSprite('我的基地',0,4,-132,'#fff',6);
-box(-22,.1,-132,10,.35,9,mat(0x333d55));box(-22,.45,-132,7.8,.18,6.8,mat(0x161d2c));for(let x of [-26.5,-17.5]){box(x,1.15,-132, .35,1.8,8, M.cyan);box(x,2.1,-132, .55,.25,8,M.gold)}for(let z=-135;z<=-129;z+=1.5){let stripe=box(-22,.57,z,7.3,.08,.16,mat(0x8beaff,.4,0x267caa));stripe.userData.treadStripe=true;}textSprite('站上去自動訓練',-22,3,-132,'#5affff',5);\nbox(12,.25,-132,8,.5,8,mat(0x49306f));box(12,1.4,-132,5,2.4,4,mat(0x7e4ad4));box(12,2.8,-132,3.5,.25,2.5,M.gold);textSprite('寵物孵化器｜按 E',12,4.2,-132,'#ffe47a',4.5);
+box(-22,.1,-132,10,.35,9,mat(0x333d55));box(-22,.45,-132,7.8,.18,6.8,mat(0x161d2c));for(let x of [-26.5,-17.5]){box(x,1.15,-132, .35,1.8,8, M.cyan);box(x,2.1,-132, .55,.25,8,M.gold)}for(let z=-135;z<=-129;z+=1.5){let stripe=box(-22,.57,z,7.3,.08,.16,mat(0x8beaff,.4,0x267caa));stripe.userData.treadStripe=true;}textSprite('站上去自動訓練',-22,3,-132,'#5affff',5);
+box(12,.25,-132,8,.5,8,mat(0x49306f));box(12,1.4,-132,5,2.4,4,mat(0x7e4ad4));box(12,2.8,-132,3.5,.25,2.5,M.gold);textSprite('寵物孵化器｜按 E',12,4.2,-132,'#ffe47a',4.5);
 const player=new THREE.Group();scene.add(player);
 const classicYellow=mat(0xffd928), classicBlue=mat(0x1769d2), classicGreen=mat(0x16843b);
 box(0,1.35,0,1.05,1.1,.58,classicBlue,player);
@@ -136,7 +137,8 @@ function makeRemoteAvatar(){
  box(-.28,.45,0,.47,.9,.5,gr,g);box(.28,.45,0,.47,.9,.5,gr,g);
  box(-.28,-.02,-.02,.5,.16,.58,mat(0x303030),g);box(.28,-.02,-.02,.5,.16,.58,mat(0x303030),g);return g;
 }
-function syncPetFollowers(data){while(petMeshes.length>data.length){scene.remove(petMeshes.pop())}while(petMeshes.length<data.length){const g=new THREE.Group();const body=box(0,.8,0,1.05,.9,1.05,mat(0x8fe85c),g);box(0,1.38,-.18,.7,.35,.7,mat(0xffd66b),g);box(-.18,1.42,-.55,.09,.1,.05,M.black,g);box(.18,1.42,-.55,.09,.1,.05,M.black,g);scene.add(g);petMeshes.push(g)}petMeshes.forEach((g,i)=>{g.position.set(player.position.x+(i%2?2:-2),player.position.y,player.position.z-2-Math.floor(i/2)*1.8);g.rotation.y=player.rotation.y})}\nfunction connectMultiplayer(){
+function syncPetFollowers(data){while(petMeshes.length>data.length){scene.remove(petMeshes.pop())}while(petMeshes.length<data.length){const g=new THREE.Group();const body=box(0,.8,0,1.05,.9,1.05,mat(0x8fe85c),g);box(0,1.38,-.18,.7,.35,.7,mat(0xffd66b),g);box(-.18,1.42,-.55,.09,.1,.05,M.black,g);box(.18,1.42,-.55,.09,.1,.05,M.black,g);scene.add(g);petMeshes.push(g)}petMeshes.forEach((g,i)=>{g.position.set(player.position.x+(i%2?2:-2),player.position.y,player.position.z-2-Math.floor(i/2)*1.8);g.rotation.y=player.rotation.y})}
+function connectMultiplayer(){
  if(location.protocol==='file:'){netLabel.textContent='連線：無法連線｜請用伺服器網址開啟，不要直接開 HTML 檔';toast('請從已部署的遊戲網址進入，不能直接雙擊 HTML 檔。');return}
  if(net&&(net.readyState===WebSocket.OPEN||net.readyState===WebSocket.CONNECTING))return;
  const proto=location.protocol==='https:'?'wss':'ws',wsUrl=`${proto}://${location.host}`;
@@ -201,7 +203,8 @@ function update(dt){
  player.position.x=THREE.MathUtils.clamp(player.position.x,-33,33);player.position.z=THREE.MathUtils.clamp(player.position.z,-155,510);
  if(move.lengthSq()>.001)player.rotation.y=Math.atan2(move.x,move.z);
  vy-=21*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
- if(carry&&carriedEggId!==null){const zone=Math.floor(carriedEggId/4),guardian=creatures[zone];if(guardian){const dx=player.position.x-guardian.position.x,dz=player.position.z-guardian.position.z,dist=Math.hypot(dx,dz);if(dist>2.3){guardian.position.x+=dx/Math.max(dist,.001)*dt*4.2;guardian.position.z+=dz/Math.max(dist,.001)*dt*4.2;guardian.rotation.y=Math.atan2(dx,dz)}else{sendNet({type:'drop'});toast('守護者追上你了！蛋掉回巢穴！');}}}else{creatures.forEach((g,i)=>{const home=worlds[i];g.position.x=THREE.MathUtils.damp(g.position.x,i%2?-18:18,3,dt);g.position.z=THREE.MathUtils.damp(g.position.z,home.z-8,3,dt)})}\n if(netReady){const now=performance.now();if(now-lastMoveSend>100){sendNet({type:'move',x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y});lastMoveSend=now}if(nearTread&&now-lastTrainSend>1000){sendNet({type:'train'});lastTrainSend=now}}
+ if(carry&&carriedEggId!==null){const zone=Math.floor(carriedEggId/4),guardian=creatures[zone];if(guardian){const dx=player.position.x-guardian.position.x,dz=player.position.z-guardian.position.z,dist=Math.hypot(dx,dz);if(dist>2.3){guardian.position.x+=dx/Math.max(dist,.001)*dt*4.2;guardian.position.z+=dz/Math.max(dist,.001)*dt*4.2;guardian.rotation.y=Math.atan2(dx,dz)}else{sendNet({type:'drop'});toast('守護者追上你了！蛋掉回巢穴！');}}}else{creatures.forEach((g,i)=>{const home=worlds[i];g.position.x=THREE.MathUtils.damp(g.position.x,i%2?-18:18,3,dt);g.position.z=THREE.MathUtils.damp(g.position.z,home.z-8,3,dt)})}
+ if(netReady){const now=performance.now();if(now-lastMoveSend>100){sendNet({type:'move',x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y});lastMoveSend=now}if(nearTread&&now-lastTrainSend>1000){sendNet({type:'train'});lastTrainSend=now}}
  const nearest=eggs.filter(e=>e.ready).sort((a,b)=>distance(player.position,a)-distance(player.position,b))[0];
  document.querySelector('#hint').textContent=carry?(distance(player.position,{x:0,z:-132})<18?'按 E 將蛋放進基地':'把蛋帶回基地！'):nearTread?'站在跑步機上即可自動訓練速度':distance(player.position,{x:12,z:-132})<8?'按 E 孵化基地裡的蛋':nearest&&distance(player.position,nearest)<5?'按 E 偷取 '+nearest.r.name:'走近寵物旁的蛋，按 E 偷取';
  if(toastT>0){toastT-=dt;if(toastT<=0)document.querySelector('#toast').textContent=''}
