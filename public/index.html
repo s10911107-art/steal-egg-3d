@@ -214,7 +214,7 @@ function connectMultiplayer(){
 }
 function scheduleReconnect(){if(!gameStarted||reconnectTimer)return;reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectMultiplayer()},3000)}
 function eggMesh(x,z,r){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(.72+Math.min(.75,r.rate/800));let shell=new THREE.Mesh(new THREE.SphereGeometry(.75,20,16),mat(r.color,.35));shell.scale.set(.78,1.12,.78);shell.position.y=.9;g.add(shell);let band=new THREE.Mesh(new THREE.TorusGeometry(.53,.09,8,24),M.gold);band.position.y=.9;band.rotation.x=Math.PI/2;g.add(band);let nest=new THREE.Mesh(new THREE.CylinderGeometry(.9,.8,.25,12),mat(0x8c4a20));nest.position.y=.15;g.add(nest);scene.add(g);return g}
-function addEggGroup(w,i){let r=rarity[i],cx=(i%2?17:-17),z=w.z-7;for(let j=0;j<4;j++){let x=cx+(j%2)*2.4-1.2,zz=z+Math.floor(j/2)*2.5,mesh=eggMesh(x,zz,r),tag=textSprite(r.name+'｜需速度 '+r.need,x,3.1,zz,'#fff',3.2);eggs.push({id:eggs.length,x,z:zz,r,mesh,tag,ready:true,timer:0})}}
+function addEggGroup(w,i){let r=rarity[i],cx=(i%2?17:-17),z=w.z-7;for(let j=0;j<4;j++){let x=cx+(j%2)*2.4-1.2,zz=z+Math.floor(j/2)*2.5,mesh=eggMesh(x,zz,r),tag=textSprite(r.name+'｜靠近按 E 可偷',x,3.1,zz,'#fff',3.2);eggs.push({id:eggs.length,x,z:zz,r,mesh,tag,ready:true,timer:0})}}
 worlds.forEach((w,i)=>addEggGroup(w,i));
 function toast(t){document.querySelector('#toast').textContent=t;toastT=2.4}
 function refresh(){document.querySelector('#coins').textContent=Math.floor(coins).toLocaleString();document.querySelector('#speed').textContent=speed.toFixed(1);document.querySelector('#carry').textContent=carry?1:0;document.querySelector('#pets').textContent=pets.length}
@@ -223,7 +223,7 @@ function interact(){
  if(!netReady){toast('多人伺服器尚未連線，請先啟動伺服器');return}
  if(carry){sendNet({type:'deposit'});return}
  let e=eggs.filter(v=>v.ready).sort((a,b)=>distance(player.position,a)-distance(player.position,b))[0];
- if(e&&distance(player.position,e)<5)sendNet({type:'steal',eggId:e.id});else toast('靠近寵物旁的蛋再按 E。');
+ if(e&&distance(player.position,e)<15)sendNet({type:'steal',eggId:e.id});else toast('再靠近一點蛋，按 E 偷取。');
 }
 let keys={},yaw=Math.PI,vy=0,onGround=true;const clock=new THREE.Clock();
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='Space'&&onGround){vy=8.5;onGround=false}});
