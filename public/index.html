@@ -78,7 +78,8 @@ const worlds=[
 {name:'宇宙 Cosmic',x:0,z:420,floor:0x21113e,wall:0x130b2d,need:650,egg:0xb27cff},
 {name:'櫻花世界 Cherry Blossom',x:0,z:484,floor:0xf2b7d1,wall:0xb86b96,need:850,egg:0xffa6d5}
 ];
-for(const w of worlds){
+for(let i=0;i<worlds.length;i++){
+ const w=worlds[i];
  box(0,-.5,w.z,76,1,62,mat(w.floor));
  box(-39,7,w.z,2,15,64,mat(w.wall));box(39,7,w.z,2,15,64,mat(w.wall));
  for(let z=w.z-28;z<w.z+30;z+=8){box(-37.8,14,z,2,.35,2,mat(w.wall));box(37.8,14,z,2,.35,2,mat(w.wall))}
