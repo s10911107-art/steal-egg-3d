@@ -51,7 +51,7 @@
  <div id="hint">走近寵物旁的蛋，按 E 偷取</div><div id="toast"></div>
  <div id="modal" class="panel"><h2 id="modalTitle">商店</h2><div id="modalBody"></div><button id="closeModal">關閉</button></div>
 </div>
-<div id="overlay"><div id="intro"><h1>🥚 偷一顆蛋 3D</h1><p>10 大生態區、方塊角色、守護者巢穴、速度門檻、偷蛋逃跑、基地孵化與寵物收益。</p><p><b>WASD 移動　滑鼠轉向　空白鍵跳躍　E 偷蛋／放入基地</b></p><button id="start">開始遊戲</button><p style="font-size:12px;color:#c5eaff">最多 7 位玩家共用蛋與基地資料。</p></div></div>
+<div id="overlay"><div id="intro"><h1>🥚 偷一顆蛋 3D</h1><p>10 大生態區、方塊角色、守護者巢穴、速度門檻、偷蛋逃跑、基地孵化與寵物收益。</p><p><b>WASD 移動　滑鼠轉向　空白鍵跳躍　E 偷蛋／放入基地</b></p><button id="start">開始遊戲</button><p style="font-size:12px;color:#c5eaff">基地位於整條地圖最底端，向前依序探索 10 大生態區。最多 7 位玩家共用蛋與基地資料。</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -92,9 +92,9 @@ for(const w of worlds){
  box(-9,8,w.z-29,2,16,2,mat(0x8e1c32));box(9,8,w.z-29,2,16,2,mat(0x8e1c32));box(0,16,w.z-29,20,2,2,mat(0x9e2437));
  box(29,2,w.z-7,4,3,.5,mat(0xa65a16));textSprite(w.need+' 速度｜推薦',29,4,w.z-7,'#aaff54',5);
 }
-box(0,.1,0,25,.35,22,mat(0x4e8f52));for(let x=-12;x<=12;x+=3){box(x,1,-10,.25,2,.3,M.gold);box(x,1,10,.25,2,.3,M.gold)}box(-12,1,0,.3,2,20,M.gold);box(12,1,0,.3,2,20,M.gold);
-box(0,1,-1,5,2,4,mat(0x4e62b8));textSprite('我的基地',0,4,-1,'#fff',5);
-box(-22,.1,0,9,.25,8,mat(0x777777));textSprite('跑步機',-22,2,0,'#5affff',4);
+box(0,.1,-132,30,.35,24,mat(0x4e8f52));for(let x=-14;x<=14;x+=3){box(x,1,-143,.25,2,.3,M.gold);box(x,1,-121,.25,2,.3,M.gold)}box(-14,1,-132,.3,2,22,M.gold);box(14,1,-132,.3,2,22,M.gold);
+box(0,1,-132,8,2,5,mat(0x4e62b8));textSprite('我的基地',0,4,-132,'#fff',6);
+box(-22,.1,-132,9,.25,8,mat(0x777777));textSprite('跑步機',-22,2,-132,'#5affff',4);
 const player=new THREE.Group();scene.add(player);
 const classicYellow=mat(0xffd928), classicBlue=mat(0x1769d2), classicGreen=mat(0x16843b);
 box(0,1.35,0,1.05,1.1,.58,classicBlue,player);
@@ -103,7 +103,7 @@ box(-.19,2.34,-.435,.09,.11,.025,M.black,player);box(.19,2.34,-.435,.09,.11,.025
 box(-.76,1.35,0,.42,1.1,.48,classicYellow,player);box(.76,1.35,0,.42,1.1,.48,classicYellow,player);
 box(-.28,.45,0,.47,.9,.5,classicGreen,player);box(.28,.45,0,.47,.9,.5,classicGreen,player);
 box(-.28,-.02,-.02,.5,.16,.58,mat(0x303030),player);box(.28,-.02,-.02,.5,.16,.58,mat(0x303030),player);
-player.position.set(0,0,7);
+player.position.set(0,0,-132);
 function makeCreature(x,z,kind,color,scale=1){
  const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
  const body=box(0,1.1,0,2.8,1.8,2.1,mat(color),g);body.rotation.z=-.12;
@@ -177,7 +177,7 @@ function interact(){
  let e=eggs.filter(v=>v.ready).sort((a,b)=>distance(player.position,a)-distance(player.position,b))[0];
  if(e&&distance(player.position,e)<5)sendNet({type:'steal',eggId:e.id});else toast('靠近寵物旁的蛋再按 E。');
 }
-let keys={},yaw=0,vy=0,onGround=true;const clock=new THREE.Clock();
+let keys={},yaw=Math.PI,vy=0,onGround=true;const clock=new THREE.Clock();
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='Space'&&onGround){vy=8.5;onGround=false}});
 addEventListener('keyup',e=>keys[e.code]=false);
 canvas.addEventListener('click',()=>{if(document.querySelector('#overlay').style.display==='none')canvas.requestPointerLock()});
@@ -195,15 +195,15 @@ function update(dt){
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
  let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
  let move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq())move.normalize();
- let nearTread=distance(player.position,{x:-22,z:0})<6,mult=slow?.35:1;
+ let nearTread=distance(player.position,{x:-22,z:-132})<6,mult=slow?.35:1;
  if(nearTread&&keys.KeyE){speed+=dt*2.5;mult=1.5}
  player.position.addScaledVector(move,speed*.75*mult*(carry?.65:1)*dt);
- player.position.x=THREE.MathUtils.clamp(player.position.x,-33,33);player.position.z=THREE.MathUtils.clamp(player.position.z,-119,510);
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-33,33);player.position.z=THREE.MathUtils.clamp(player.position.z,-155,510);
  if(move.lengthSq()>.001)player.rotation.y=Math.atan2(move.x,move.z);
  vy-=21*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
  if(netReady){const now=performance.now();if(now-lastMoveSend>100){sendNet({type:'move',x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y});lastMoveSend=now}if(nearTread&&keys.KeyE&&now-lastTrainSend>1000){sendNet({type:'train'});lastTrainSend=now}}
  const nearest=eggs.filter(e=>e.ready).sort((a,b)=>distance(player.position,a)-distance(player.position,b))[0];
- document.querySelector('#hint').textContent=carry?(distance(player.position,{x:0,z:0})<15?'按 E 將蛋放進基地':'把蛋帶回基地！'):nearTread?'靠近跑步機，按住 E 訓練速度':nearest&&distance(player.position,nearest)<5?'按 E 偷取 '+nearest.r.name:'走近寵物旁的蛋，按 E 偷取';
+ document.querySelector('#hint').textContent=carry?(distance(player.position,{x:0,z:-132})<18?'按 E 將蛋放進基地':'把蛋帶回基地！'):nearTread?'靠近跑步機，按住 E 訓練速度':nearest&&distance(player.position,nearest)<5?'按 E 偷取 '+nearest.r.name:'走近寵物旁的蛋，按 E 偷取';
  if(toastT>0){toastT-=dt;if(toastT<=0)document.querySelector('#toast').textContent=''}
  let target=new THREE.Vector3(player.position.x+Math.sin(yaw)*8,player.position.y+6.5,player.position.z+Math.cos(yaw)*8);
  camera.position.lerp(target,.13);camera.lookAt(player.position.x,player.position.y+1.15,player.position.z);refresh();
