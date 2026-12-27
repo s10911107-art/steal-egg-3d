@@ -17,7 +17,7 @@ const players=new Map(),eggs=eggDefs.map(e=>({...e,ready:true,respawnAt:0,holder
 function persist(){const out={...saved};for(const [id,p] of players)out[id]={coins:p.coins,speed:p.speed,storedEggs:p.storedEggs,pets:p.pets};saved=out;try{fs.writeFileSync(SAVE_FILE,JSON.stringify(saved,null,2))}catch(e){console.error("save failed",e)}}
 function send(ws,obj){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(obj))}
 function income(p){return p.pets.reduce((s,pet)=>s+pet.rate,0)}
-function stateFor(p){const ranked=[...players.values()].sort((a,b)=>b.coins-a.coins).map(q=>({id:q.id,name:q.name,coins:Math.floor(q.coins),speed:q.speed}));return{me:{coins:Math.floor(p.coins),speed:p.speed,carrying:!!p.carrying,storedEggs:p.storedEggs.length,petCount:p.pets.length},eggs:eggs.map(e=>({id:e.id,ready:e.ready})),players:[...players.values()].map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,z:q.z,yaw:q.yaw})),leaderboard:ranked}}
+function stateFor(p){const ranked=[...players.values()].sort((a,b)=>b.coins-a.coins).map(q=>({id:q.id,name:q.name,coins:Math.floor(q.coins),speed:q.speed}));return{me:{coins:Math.floor(p.coins),speed:p.speed,carrying:!!p.carrying,storedEggs:p.storedEggs.length,petCount:p.pets.length,pets:p.pets,carriedEggId:p.carrying?p.carrying.eggId:null},eggs:eggs.map(e=>({id:e.id,ready:e.ready})),players:[...players.values()].map(q=>({id:q.id,name:q.name,x:q.x,y:q.y,z:q.z,yaw:q.yaw})),leaderboard:ranked}}
 function broadcast(){for(const p of players.values())send(p.ws,{type:"snapshot",state:stateFor(p)})}
 function notice(p,message){send(p.ws,{type:"notice",message})}
 function handle(p,m){
