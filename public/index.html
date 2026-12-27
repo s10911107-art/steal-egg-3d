@@ -185,7 +185,7 @@ document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canva
 document.querySelector('#start').onclick=()=>{gameStarted=true;document.querySelector('#overlay').style.display='none';connectMultiplayer();canvas.requestPointerLock()};
 document.querySelector('#switch').onclick=()=>{slow=!slow;document.querySelector('#switch').style.background=slow?'#777':'#35e900';toast(slow?'慢速模式開啟':'慢速模式關閉')};
 function openModal(title,body){document.querySelector('#modalTitle').textContent=title;document.querySelector('#modalBody').innerHTML=body;document.querySelector('#modal').style.display='block'}
-document.querySelector('#shop').onclick=()=>openModal('🛒 商店',`<p>⚡ 速度升級：花費 <b>${Math.round(80*Math.pow(1.45,Math.max(0,speed-5)/5))}</b> 金幣</p><button id="buySpeed">購買速度升級</button><p>跑步機：走到基地左側的跑步機附近，按住 E 可訓練速度。</p>`);
+document.querySelector('#shop').onclick=()=>openModal('🛒 商店',`<p>⚡ 速度升級：花費 <b>${Math.round(80*Math.pow(1.45,Math.max(0,speed-5)/5))}</b> 金幣</p><button id="buySpeed">購買速度升級</button><p>跑步機：站上去就會自動訓練速度，不用按 E。</p>`);
 document.querySelector('#catalog').onclick=()=>openModal('▤ 蛋與寵物目錄',rarity.map(r=>`<p>🥚 ${r.name}｜需求速度 ${r.need}｜每秒收入 $${r.rate}</p>`).join(''));
 document.querySelector('#eggBtn').onclick=()=>{if(carry)toast('你手上已經有一顆蛋');else toast('走近蛋群，按 E 偷取')};
 document.querySelector('#petBtn').onclick=()=>{if(!netReady){toast('請先連線到多人伺服器');return}sendNet({type:'hatch'})};
@@ -196,14 +196,14 @@ function update(dt){
  let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
  let move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq())move.normalize();
  let nearTread=distance(player.position,{x:-22,z:-132})<6,mult=slow?.35:1;
- if(nearTread&&keys.KeyE){speed+=dt*2.5;mult=1.5}
+ if(nearTread){mult=1.5}
  player.position.addScaledVector(move,speed*.75*mult*(carry?.65:1)*dt);
  player.position.x=THREE.MathUtils.clamp(player.position.x,-33,33);player.position.z=THREE.MathUtils.clamp(player.position.z,-155,510);
  if(move.lengthSq()>.001)player.rotation.y=Math.atan2(move.x,move.z);
  vy-=21*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
- if(netReady){const now=performance.now();if(now-lastMoveSend>100){sendNet({type:'move',x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y});lastMoveSend=now}if(nearTread&&keys.KeyE&&now-lastTrainSend>1000){sendNet({type:'train'});lastTrainSend=now}}
+ if(netReady){const now=performance.now();if(now-lastMoveSend>100){sendNet({type:'move',x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y});lastMoveSend=now}if(nearTread&&now-lastTrainSend>1000){sendNet({type:'train'});lastTrainSend=now}}
  const nearest=eggs.filter(e=>e.ready).sort((a,b)=>distance(player.position,a)-distance(player.position,b))[0];
- document.querySelector('#hint').textContent=carry?(distance(player.position,{x:0,z:-132})<18?'按 E 將蛋放進基地':'把蛋帶回基地！'):nearTread?'靠近跑步機，按住 E 訓練速度':nearest&&distance(player.position,nearest)<5?'按 E 偷取 '+nearest.r.name:'走近寵物旁的蛋，按 E 偷取';
+ document.querySelector('#hint').textContent=carry?(distance(player.position,{x:0,z:-132})<18?'按 E 將蛋放進基地':'把蛋帶回基地！'):nearTread?'站在跑步機上即可自動訓練速度':nearest&&distance(player.position,nearest)<5?'按 E 偷取 '+nearest.r.name:'走近寵物旁的蛋，按 E 偷取';
  if(toastT>0){toastT-=dt;if(toastT<=0)document.querySelector('#toast').textContent=''}
  let target=new THREE.Vector3(player.position.x+Math.sin(yaw)*8,player.position.y+6.5,player.position.z+Math.cos(yaw)*8);
  camera.position.lerp(target,.13);camera.lookAt(player.position.x,player.position.y+1.15,player.position.z);refresh();
