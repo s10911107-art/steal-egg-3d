@@ -49,7 +49,7 @@
  <div id="hint">走近寵物旁的蛋，按 E 偷取</div><div id="toast"></div>
  <div id="modal" class="panel"><h2 id="modalTitle">商店</h2><div id="modalBody"></div><button id="closeModal">關閉</button></div>
 </div>
-<div id="overlay"><div id="intro"><h1>🥚 偷一顆蛋 3D</h1><p>參考你上傳的 Roblox 畫面重製：方塊角色、分區世界、巨型寵物、睡覺中的 Z、蛋群、推薦速度牌與遊戲介面。</p><p><b>WASD 移動　滑鼠轉向　空白鍵跳躍　E 偷蛋／放入基地</b></p><button id="start">開始遊戲</button><p style="font-size:12px;color:#c5eaff">多人測試版：連上同一個公開大廳，最多 7 位玩家共用蛋、寵物與金錢資料。需先啟動伺服器。</p></div></div>
+<div id="overlay"><div id="intro"><h1>🥚 偷一顆蛋 3D</h1><p>10 大生態區、方塊角色、守護者巢穴、速度門檻、偷蛋逃跑、基地孵化與寵物收益。</p><p><b>WASD 移動　滑鼠轉向　空白鍵跳躍　E 偷蛋／放入基地</b></p><button id="start">開始遊戲</button><p style="font-size:12px;color:#c5eaff">最多 7 位玩家共用蛋與基地資料。</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -65,11 +65,16 @@ function box(x,y,z,w,h,d,m,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeome
 function ball(x,y,z,r,m,parent=scene){let o=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 function textSprite(txt,x,y,z,color='#fff',scale=4){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.font='bold 64px Arial';q.textAlign='center';q.lineWidth=9;q.strokeStyle='#171020';q.strokeText(txt,256,83);q.fillStyle=color;q.fillText(txt,256,83);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));s.position.set(x,y,z);s.scale.set(scale,scale/4,1);scene.add(s);return s}
 const worlds=[
- {name:'星空世界',x:0,z:-92,color:0x171039,floor:0x171026,wall:0x21104a,need:0,egg:0x9a78ff},
- {name:'恐龍沙漠',x:0,z:-28,color:0xd9a92c,floor:0xe6b92e,wall:0xa87916,need:18,egg:0xffa23d},
- {name:'海洋世界',x:0,z:36,color:0x1453b7,floor:0x0d43ad,wall:0x123c86,need:45,egg:0x76e8ff},
- {name:'冰雪世界',x:0,z:100,color:0xdfeeff,floor:0xdce7f7,wall:0x7892bb,need:90,egg:0xe8f7ff},
- {name:'熔岩世界',x:0,z:164,color:0x563c43,floor:0x51464a,wall:0x38252e,need:150,egg:0xff623b}
+{name:'森林 Forest',x:0,z:-92,floor:0x4c8c45,wall:0x244a2c,need:0,egg:0x85d75c},
+{name:'湖泊 Lake',x:0,z:-28,floor:0x237db8,wall:0x174c82,need:18,egg:0x55dfff},
+{name:'沙漠 Desert',x:0,z:36,floor:0xe6b92e,wall:0xa87916,need:45,egg:0xffa23d},
+{name:'叢林 Jungle',x:0,z:100,floor:0x287d3a,wall:0x174a2a,need:90,egg:0x65db70},
+{name:'雪地 Snow',x:0,z:164,floor:0xdce7f7,wall:0x7892bb,need:150,egg:0xe8f7ff},
+{name:'火山 Volcano',x:0,z:228,floor:0x51464a,wall:0x38252e,need:230,egg:0xff623b},
+{name:'深淵海洋 Abyss',x:0,z:292,floor:0x101d50,wall:0x080e2d,need:340,egg:0x9a78ff},
+{name:'史前世界 Prehistoric',x:0,z:356,floor:0x997348,wall:0x5b4028,need:480,egg:0x8dca48},
+{name:'宇宙 Cosmic',x:0,z:420,floor:0x21113e,wall:0x130b2d,need:650,egg:0xb27cff},
+{name:'櫻花世界 Cherry Blossom',x:0,z:484,floor:0xf2b7d1,wall:0xb86b96,need:850,egg:0xffa6d5}
 ];
 for(const w of worlds){
  box(0,-.5,w.z,76,1,62,mat(w.floor));
@@ -107,8 +112,14 @@ function makeCreature(x,z,kind,color,scale=1){
  if(kind==='whale'){body.scale.set(1.5,.8,1.4);box(0,1.1,1.8,.6,.2,1.5,mat(color),g)}
  textSprite('Z',x,5*scale,z-1,'#42caff',3.8*scale);return g;
 }
-const creatures=[makeCreature(-18,-88,'bird',0x211e39,1.7),makeCreature(18,-90,'bird',0x7b55d7,1.2),makeCreature(-18,-25,'dino',0xd56c22,2.1),makeCreature(17,-29,'dino',0xa64d20,1.1),makeCreature(-18,39,'whale',0xf0f4ff,2.0),makeCreature(18,39,'bird',0x15192c,1.2),makeCreature(-18,101,'bird',0xddeeff,1.8),makeCreature(18,101,'bird',0xaaaacc,1.1),makeCreature(-18,165,'bird',0x27212b,1.8)];
-const rarity=[{name:'星光蛋',color:0x9b7cff,rate:8,need:0},{name:'恐龍蛋',color:0xffa33d,rate:18,need:18},{name:'海洋蛋',color:0x65eaff,rate:35,need:45},{name:'冰晶蛋',color:0xe9f7ff,rate:70,need:90},{name:'熔岩蛋',color:0xff5534,rate:130,need:150}];
+const creatures=worlds.map((w,i)=>makeCreature(i%2?-18:18,w.z-8,i===7?'dino':i===6?'whale':'bird',[0x3e8a35,0x1c8bb5,0xd56c22,0x2b9c45,0xddeeff,0xe74d27,0x252c7a,0x9b693b,0x5a3caa,0xe88bb8][i],i===7?2.1:1.5));
+const rarity=[
+{name:'森林蛋',color:0x85d75c,rate:8,need:0},{name:'湖泊蛋',color:0x55dfff,rate:18,need:18},
+{name:'沙漠蛋',color:0xffa23d,rate:35,need:45},{name:'叢林蛋',color:0x65db70,rate:70,need:90},
+{name:'冰晶蛋',color:0xe9f7ff,rate:130,need:150},{name:'熔岩蛋',color:0xff5534,rate:220,need:230},
+{name:'深淵蛋',color:0x9a78ff,rate:350,need:340},{name:'史前蛋',color:0x8dca48,rate:500,need:480},
+{name:'宇宙蛋',color:0xb27cff,rate:750,need:650},{name:'櫻花蛋',color:0xffa6d5,rate:1100,need:850}
+];
 let eggs=[],stored=[],pets=[],coins=250,speed=5,carry=null,income=0,slow=false,toastT=0;
 let net=null,netReady=false,netPlayerId=null,netPlayers={},lastMoveSend=0,lastTrainSend=0,gameStarted=false,reconnectTimer=null;
 const netLabel=document.querySelector('#net'),playerIdKey='stealEggPlayerId';
@@ -183,8 +194,8 @@ function update(dt){
  let move=forward.multiplyScalar(f).add(right.multiplyScalar(s));if(move.lengthSq())move.normalize();
  let nearTread=distance(player.position,{x:-22,z:0})<6,mult=slow?.35:1;
  if(nearTread&&keys.KeyE){speed+=dt*2.5;mult=1.5}
- player.position.addScaledVector(move,speed*.75*mult*dt);
- player.position.x=THREE.MathUtils.clamp(player.position.x,-33,33);player.position.z=THREE.MathUtils.clamp(player.position.z,-119,190);
+ player.position.addScaledVector(move,speed*.75*mult*(carry?.65:1)*dt);
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-33,33);player.position.z=THREE.MathUtils.clamp(player.position.z,-119,510);
  if(move.lengthSq()>.001)player.rotation.y=Math.atan2(move.x,move.z);
  vy-=21*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}
  if(netReady){const now=performance.now();if(now-lastMoveSend>100){sendNet({type:'move',x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y});lastMoveSend=now}if(nearTread&&keys.KeyE&&now-lastTrainSend>1000){sendNet({type:'train'});lastTrainSend=now}}
