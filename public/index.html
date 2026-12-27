@@ -29,14 +29,14 @@
 #modal{display:none;position:absolute;inset:15% 20%;background:#101a33f5;border:2px solid #8deaff;border-radius:15px;padding:20px;pointer-events:auto;overflow:auto}
 #modal button{margin:5px;padding:9px 12px;border:0;border-radius:7px;background:#ffbd45;font-weight:900;cursor:pointer}
 #help{position:absolute;right:12px;top:12px;padding:7px 10px;font-size:12px}
-#net{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:7px 12px;font-size:13px;background:#07182ddd;border:1px solid #59dfff;border-radius:9px;font-weight:900}
+#net{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:7px 12px;font-size:13px;background:#07182ddd;border:1px solid #59dfff;border-radius:9px;font-weight:900}\n#rank{position:absolute;right:12px;top:12px;width:190px;padding:9px 11px;font-size:13px;line-height:1.5;background:#10172cdd;border:1px solid #ffcf66;border-radius:9px;font-weight:900}\n@media(max-width:700px){#rank{top:48px;width:145px;font-size:10px}}
 @media(max-width:700px){#stats{font-size:18px}#left{top:32%}.uiBtn{font-size:14px;padding:8px}#right{top:33%}.iconBtn{width:48px;height:48px;font-size:24px}#timer{font-size:16px}#hint{font-size:15px}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="hud"><div id="net" class="panel">連線：尚未連線｜房間：公開大廳</div>
- <div id="help" class="panel">WASD 移動・滑鼠轉視角・空白鍵跳躍・E 偷蛋／放入基地</div>
+ <div id="help" class="panel">WASD 移動・滑鼠轉視角・空白鍵跳躍・E 偷蛋／放入基地</div><div id="rank">🏆 伺服器排行榜<br>等待玩家資料…</div>
  <div id="left">
   <button class="uiBtn green" id="shop">🛒 商店</button>
   <button class="uiBtn cyan" id="catalog">▤ 目錄</button>
@@ -157,12 +157,12 @@ function connectMultiplayer(){
    const alive=new Set();
    for(const p of s.players){if(p.id===netPlayerId)continue;alive.add(p.id);if(!netPlayers[p.id])netPlayers[p.id]=makeRemoteAvatar();const g=netPlayers[p.id];g.position.set(p.x,p.y||0,p.z);g.rotation.y=p.yaw||0}
    for(const id of Object.keys(netPlayers)){if(!alive.has(id)){scene.remove(netPlayers[id]);delete netPlayers[id]}}
-   netLabel.textContent=`真人連線：${s.players.length}/7｜公開大廳`;
+   netLabel.textContent=`真人連線：${s.players.length}/7｜公開大廳`;\n   if(s.leaderboard){document.querySelector('#rank').innerHTML='🏆 金幣排行榜<br>'+s.leaderboard.slice(0,5).map((p,i)=>`${i+1}. ${p.name}　${p.coins}　⚡${p.speed}`).join('<br>')}
   }
  };
 }
 function scheduleReconnect(){if(!gameStarted||reconnectTimer)return;reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectMultiplayer()},3000)}
-function eggMesh(x,z,r){let g=new THREE.Group();g.position.set(x,0,z);let shell=new THREE.Mesh(new THREE.SphereGeometry(.75,20,16),mat(r.color,.35));shell.scale.set(.78,1.12,.78);shell.position.y=.9;g.add(shell);let band=new THREE.Mesh(new THREE.TorusGeometry(.53,.09,8,24),M.gold);band.position.y=.9;band.rotation.x=Math.PI/2;g.add(band);let nest=new THREE.Mesh(new THREE.CylinderGeometry(.9,.8,.25,12),mat(0x8c4a20));nest.position.y=.15;g.add(nest);scene.add(g);return g}
+function eggMesh(x,z,r){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(.72+Math.min(.75,r.rate/800));let shell=new THREE.Mesh(new THREE.SphereGeometry(.75,20,16),mat(r.color,.35));shell.scale.set(.78,1.12,.78);shell.position.y=.9;g.add(shell);let band=new THREE.Mesh(new THREE.TorusGeometry(.53,.09,8,24),M.gold);band.position.y=.9;band.rotation.x=Math.PI/2;g.add(band);let nest=new THREE.Mesh(new THREE.CylinderGeometry(.9,.8,.25,12),mat(0x8c4a20));nest.position.y=.15;g.add(nest);scene.add(g);return g}
 function addEggGroup(w,i){let r=rarity[i],cx=(i%2?17:-17),z=w.z-7;for(let j=0;j<4;j++){let x=cx+(j%2)*2.4-1.2,zz=z+Math.floor(j/2)*2.5,mesh=eggMesh(x,zz,r),tag=textSprite(r.name+'｜需速度 '+r.need,x,3.1,zz,'#fff',3.2);eggs.push({id:eggs.length,x,z:zz,r,mesh,tag,ready:true,timer:0})}}
 worlds.forEach((w,i)=>addEggGroup(w,i));
 function toast(t){document.querySelector('#toast').textContent=t;toastT=2.4}
