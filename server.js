@@ -22,7 +22,8 @@ function broadcast(){for(const p of players.values())send(p.ws,{type:"snapshot",
 function notice(p,message){send(p.ws,{type:"notice",message})}
 function handle(p,m){
  if(m.type==="move"){const x=Number(m.x),y=Number(m.y),z=Number(m.z),yaw=Number(m.yaw);if([x,y,z,yaw].every(Number.isFinite)){p.x=Math.max(-33,Math.min(33,x));p.y=Math.max(0,Math.min(12,y));p.z=Math.max(-155,Math.min(510,z));p.yaw=yaw}return}
- if(m.type==="steal"){const e=eggs[Number(m.eggId)];if(!e||!e.ready)return notice(p,"這顆蛋已被拿走，等刷新！");if(p.carrying)return notice(p,"你手上已經有一顆蛋！");if(Math.hypot(p.x-e.x,p.z-e.z)>15)return notice(p,"你離蛋太遠了！");// Speed is not required to steal eggs.\ne.ready=false;e.holder=p.id;e.respawnAt=Date.now()+EGG_RESPAWN_MS;p.carrying={eggId:e.id,rate:e.rate,name:e.name};notice(p,"偷到"+e.name+"！守護者醒來了，快逃回基地！");broadcast();return}
+ if(m.type==="steal"){const e=eggs[Number(m.eggId)];if(!e||!e.ready)return notice(p,"這顆蛋已被拿走，等刷新！");if(p.carrying)return notice(p,"你手上已經有一顆蛋！");if(Math.hypot(p.x-e.x,p.z-e.z)>15)return notice(p,"你離蛋太遠了！");// Speed is not required to steal eggs.
+e.ready=false;e.holder=p.id;e.respawnAt=Date.now()+EGG_RESPAWN_MS;p.carrying={eggId:e.id,rate:e.rate,name:e.name};notice(p,"偷到"+e.name+"！守護者醒來了，快逃回基地！");broadcast();return}
  if(m.type==="drop"){if(!p.carrying)return;const e=eggs[p.carrying.eggId];if(e){e.ready=true;e.holder=null;e.respawnAt=0}p.carrying=null;notice(p,"你失去了蛋！");broadcast();return}
  if(m.type==="deposit"){if(!p.carrying)return notice(p,"你手上沒有蛋！");if(Math.hypot(p.x,p.z+132)>18)return notice(p,"回到自己的基地才能放入蛋！");p.storedEggs.push(p.carrying);p.carrying=null;notice(p,"蛋已放入基地！按爪印孵化。");persist();broadcast();return}
  if(m.type==="hatch"){if(!p.storedEggs.length)return notice(p,"先把蛋帶回基地！");const egg=p.storedEggs.shift();p.pets.push({rate:egg.rate,name:egg.name});notice(p,"孵化成功！寵物開始替你賺錢。");persist();broadcast();return}
